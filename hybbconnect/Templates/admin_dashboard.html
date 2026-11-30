@@ -21,6 +21,7 @@
             <a href="{% url 'admin_roster_management' %}"><i class="bi bi-calendar-week"></i> Roster Management</a>
             <a href="{% url 'admin_daily_attendance' %}"><i class="bi bi-calendar-check"></i> Daily Attendance</a>
             <a href="{% url 'staff_movement' %}"><i class="bi bi-arrow-left-right"></i> Staff &amp; Manager Movement</a>
+            <a href="{% url 'admin_employee_inactive' %}"><i class="bi bi-person-dash"></i> Employee Inactive Management</a>
             <a href="{% url 'staff_login_report' %}"><i class="bi bi-person-check"></i> Staff Login Report</a>
             <a href="{% url 'daily_update_report' %}"><i class="bi bi-chat-square-text"></i> Daily Update Report</a>
             <a href="{% url 'view_order_photos' %}"><i class="bi bi-images"></i> Order Photos</a>
@@ -88,6 +89,11 @@
                         <strong>Roster Management</strong>
                         <small>View weekly rosters, update missing staff, and download CSV.</small>
                     </span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+                <a href="{% url 'admin_employee_inactive' %}" class="report-link-card h-100 mt-3">
+                    <span class="metric-icon yellow"><i class="bi bi-person-dash"></i></span>
+                    <span><strong>Employee Inactive Management</strong><small>Review, correct, reactivate, and export inactive records.</small></span>
                     <i class="bi bi-arrow-up-right"></i>
                 </a>
             </div>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Mark Employee Inactive{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-3">Mark Employee Inactive</h1>
+  {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}{% endif %}
+  <div class="card mb-4"><div class="card-body">
+    <form method="get" class="row g-2 mb-3"><div class="col-md-9"><input class="form-control" name="q" value="{{ search }}" placeholder="Search Employee ID or name"></div><div class="col-md-3"><button class="btn btn-outline-success w-100">Search employees</button></div></form>
+    <form method="post" onsubmit="return confirm('Submit this employee inactive request?');">{% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="employee">Employee (ID · Name · Designation · Location)</label><select class="form-select" required name="employee" id="employee"><option value="">Select employee</option>{% for e in employees %}<option value="{{ e.pk }}">{{ e.employee_id }} · {{ e.get_full_name|default:e.username }} · {{ e.get_role_display }} · {{ e.location.name }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label">Manager Reason</label><select class="form-select" name="manager_reason" required><option value="">Select reason</option>{% for value,label in reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label">Last Working Day</label><input class="form-control" type="date" name="last_working_day" required></div>
+        <div class="col-12"><label class="form-label">Additional remarks (optional)</label><textarea class="form-control" name="remarks" rows="2"></textarea></div>
+      </div><button class="btn btn-danger mt-3">Submit Inactive Request</button>
+    </form>
+  </div></div>
+  <h2 class="h5">{% if request.user.role == 'cluster_manager' %}Requests for your allocated kitchens{% else %}Requests initiated by you{% endif %}</h2>
+  <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Employee</th><th>Location</th><th>Reason</th><th>Created</th><th>Last Working Day</th><th>Status</th></tr></thead><tbody>{% for r in requests %}<tr><td>{{ r.employee_code_snapshot }} · {{ r.employee_name_snapshot }}</td><td>{{ r.location_snapshot }}</td><td>{{ r.manager_reason }}</td><td>{{ r.created_at|date:'Y-m-d H:i' }}</td><td>{{ r.last_working_day }}</td><td>{{ r.status }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">No inactive requests.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

@@ -14,6 +14,8 @@
     </div>
   </section>
 
+  {% if inactive_roster_conflicts %}<div class="alert alert-warning mt-3"><strong>Published shifts after an inactive date need review.</strong><ul class="mb-0">{% for roster in inactive_roster_conflicts %}<li>{{ roster.staff.employee_id }} · {{ roster.staff.get_full_name|default:roster.staff.username }} · {{ roster.location }} · {{ roster.roster_date }} (last working day {{ roster.staff.inactive_history.all.0.last_working_day }})</li>{% endfor %}</ul></div>{% endif %}
+
   <section class="roster-panel">
     <form class="filter-grid" method="get">
       <label>Week <input class="form-control" type="date" name="week" value="{{ week_start|date:'Y-m-d' }}"></label>

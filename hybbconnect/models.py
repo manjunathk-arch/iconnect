@@ -473,6 +473,12 @@ class StaffRoster(models.Model):
         super().clean()
 
         if self.staff_id:
+            inactive_record = EmployeeInactiveRecord.objects.filter(
+                employee=self.staff, status__in=["Scheduled", "Inactive"],
+                last_working_day__lt=self.roster_date,
+            ).filter(Q(reactivation_effective_date__isnull=True) | Q(reactivation_effective_date__gt=self.roster_date)).exists()
+            if inactive_record:
+                raise ValidationError({"staff": "Roster assignments cannot be made after the employee's last working day."})
             if self.staff.role != "kitchen_staff":
                 raise ValidationError({"staff": "Roster can be assigned only to kitchen staff."})
 
@@ -565,6 +571,8 @@ class Attendance(models.Model):
         ]
 
     def save(self, *args, **kwargs):
+        if self._state.adding and EmployeeInactiveRecord.objects.filter(employee=self.user, status__in=["Scheduled", "Inactive"], last_working_day__lt=self.date).filter(Q(reactivation_effective_date__isnull=True) | Q(reactivation_effective_date__gt=self.date)).exists():
+            raise ValidationError("Attendance cannot be added after the employee's last working day.")
         if self.punch_in and self.punch_out:
             self.working_hours = self.punch_out - self.punch_in
         super().save(*args, **kwargs)
@@ -583,6 +591,11 @@ class DailyAttendance(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["employee", "attendance_date"], name="unique_daily_attendance_employee_date")]
         indexes = [models.Index(fields=["attendance_date", "location"], name="daily_att_date_loc_idx")]
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and EmployeeInactiveRecord.objects.filter(employee=self.employee, status__in=["Scheduled", "Inactive"], last_working_day__lt=self.attendance_date).filter(Q(reactivation_effective_date__isnull=True) | Q(reactivation_effective_date__gt=self.attendance_date)).exists():
+            raise ValidationError("Attendance cannot be added after the employee's last working day.")
+        super().save(*args, **kwargs)
 
 
 class AttendanceAuditLog(models.Model):
@@ -618,6 +631,11 @@ class StaffMovement(models.Model):
     class Meta:
         indexes = [models.Index(fields=["status", "effective_date"], name="movement_status_date_idx"), models.Index(fields=["employee", "effective_date"], name="movement_employee_date_idx")]
 
+    def save(self, *args, **kwargs):
+        if self._state.adding and EmployeeInactiveRecord.objects.filter(employee=self.employee, status__in=["Scheduled", "Inactive"], last_working_day__lte=self.effective_date).filter(Q(reactivation_effective_date__isnull=True) | Q(reactivation_effective_date__gt=self.effective_date)).exists():
+            raise ValidationError({"employee": "An inactive request is effective on or before this movement date."})
+        super().save(*args, **kwargs)
+
 
 class EmployeeLocationHistory(models.Model):
     employee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="location_history")
@@ -638,6 +656,45 @@ class StaffMovementAuditLog(models.Model):
     changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     action = models.CharField(max_length=30)
     reason = models.TextField(blank=True)
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+
+class EmployeeInactiveRecord(models.Model):
+    REASONS = [(x, x) for x in ("Abscond", "Long Leave", "Ask to leave", "Better offer")]
+    SCHEDULED = "Scheduled"
+    INACTIVE = "Inactive"
+    CANCELLED = "Cancelled"
+    REACTIVATED = "Reactivated"
+    STATUSES = [(x, x) for x in (SCHEDULED, INACTIVE, CANCELLED, REACTIVATED)]
+
+    employee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="inactive_history")
+    employee_code_snapshot = models.CharField(max_length=20)
+    employee_name_snapshot = models.CharField(max_length=301)
+    designation_snapshot = models.CharField(max_length=30)
+    location_snapshot = models.CharField(max_length=120)
+    manager_reason = models.CharField(max_length=20, choices=REASONS)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_working_day = models.DateField()
+    reactivation_effective_date = models.DateField(null=True, blank=True)
+    initiated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="initiated_inactive_requests")
+    remarks = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUSES, default=SCHEDULED)
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="updated_inactive_records")
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [models.UniqueConstraint(fields=["employee"], condition=Q(status__in=["Scheduled", "Inactive"]), name="unique_open_inactive_record")]
+        indexes = [models.Index(fields=["status", "last_working_day"], name="inactive_status_day_idx"), models.Index(fields=["employee", "-created_at"], name="inactive_employee_date_idx")]
+
+
+class EmployeeInactiveAuditLog(models.Model):
+    record = models.ForeignKey(EmployeeInactiveRecord, on_delete=models.PROTECT, related_name="audit_logs")
+    action = models.CharField(max_length=30)
+    old_values = models.JSONField(default=dict, blank=True)
+    new_values = models.JSONField(default=dict, blank=True)
+    changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    correction_reason = models.TextField(blank=True)
     changed_at = models.DateTimeField(auto_now_add=True)
 
 

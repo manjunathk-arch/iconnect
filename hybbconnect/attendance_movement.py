@@ -15,7 +15,7 @@ from openpyxl import Workbook
 
 from .models import (AttendanceAuditLog, ClusterManagerProfile, CustomUser, DailyAttendance,
                      EmployeeLocationHistory, Location, Notification, StaffMovement,
-                     StaffMovementAuditLog)
+                     StaffMovementAuditLog, EmployeeInactiveRecord)
 
 
 def allowed_locations(user):
@@ -95,6 +95,9 @@ def daily_attendance(request):
         for employee_id, kind in rows:
             employee = CustomUser.objects.filter(pk=employee_id, is_active=True, role__in=["kitchen_staff", "kitchen_manager"], location=location).first()
             if not employee or kind not in dict(DailyAttendance.TYPES):
+                continue
+            if EmployeeInactiveRecord.objects.filter(employee=employee, status__in=["Scheduled", "Inactive"], last_working_day__lt=attendance_date).filter(Q(reactivation_effective_date__isnull=True) | Q(reactivation_effective_date__gt=attendance_date)).exists():
+                messages.error(request, f"Attendance cannot be entered after {employee.employee_id}'s last working day.")
                 continue
             existing = DailyAttendance.objects.filter(employee=employee, attendance_date=attendance_date).first()
             if request.user.role == "kitchen_manager" and attendance_date < timezone.localdate():
@@ -188,6 +191,9 @@ def staff_movement(request):
         if destination.pk == source.pk: raise PermissionDenied
         effective = date.fromisoformat(request.POST["effective_date"])
         if user.role != "admin" and effective < timezone.localdate(): raise PermissionDenied("Backdated movements require admin.")
+        if EmployeeInactiveRecord.objects.filter(employee=employee, status__in=["Scheduled", "Inactive"], last_working_day__lte=effective).filter(Q(reactivation_effective_date__isnull=True) | Q(reactivation_effective_date__gt=effective)).exists():
+            messages.error(request, "This employee has an inactive request effective on or before the proposed movement date.")
+            return redirect("staff_movement")
         if StaffMovement.objects.filter(employee=employee, status__in=["PENDING_ACCEPTANCE", "ACCEPTED", "SCHEDULED"]).exists():
             messages.error(request, "This employee already has an active movement request.")
         else:
@@ -204,6 +210,9 @@ def staff_movement(request):
         with transaction.atomic():
             m = StaffMovement.objects.select_for_update().get(pk=m.pk)
             if action == "accept":
+                if EmployeeInactiveRecord.objects.filter(employee=m.employee, status__in=["Scheduled", "Inactive"], last_working_day__lte=m.effective_date).filter(Q(reactivation_effective_date__isnull=True) | Q(reactivation_effective_date__gt=m.effective_date)).exists():
+                    messages.error(request, "This movement conflicts with an inactive effective date. Resolve the inactive request before accepting the movement.")
+                    return redirect("staff_movement")
                 if m.status != "PENDING_ACCEPTANCE" or (user.role != "admin" and (m.to_location_id not in authorized.values_list("id", flat=True) or user == m.requested_by)): raise PermissionDenied
                 m.accepted_by=user; m.accepted_at=timezone.now(); m.status="SCHEDULED" if m.effective_date > timezone.localdate() else "ACCEPTED"; m.save()
                 StaffMovementAuditLog.objects.create(movement=m, changed_by=user, action="accepted", reason=request.POST.get("remarks", ""))

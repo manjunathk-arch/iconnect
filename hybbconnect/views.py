@@ -17,7 +17,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.http import HttpResponse, HttpResponseForbidden, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -38,6 +38,7 @@ from .models import (
     ClusterManagerProfile,
     CustomUser,
     DailyStaffLogin,
+    EmployeeInactiveRecord,
     KitchenLog,
     Location,
     Notification,
@@ -571,6 +572,12 @@ def admin_roster_management(request):
         "form": form,
         "employee_name": employee_name,
         "employee_id": employee_id,
+        "inactive_roster_conflicts": StaffRoster.objects.select_related("staff", "location").filter(
+            is_published=True,
+            roster_date__gt=timezone.localdate(),
+            staff__inactive_history__status__in=["Scheduled", "Inactive"],
+            staff__inactive_history__last_working_day__lt=F("roster_date"),
+        ).distinct(),
         "previous_week": week_start - timedelta(days=7),
         "next_week": week_start + timedelta(days=7),
     })

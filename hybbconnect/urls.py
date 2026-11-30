@@ -2,8 +2,12 @@ from django.urls import path
 from . import views
 from . import grooming_views
 from . import attendance_movement
+from . import employee_inactive as employee_inactive_views
 
 urlpatterns = [
+    path("employee-inactive/", employee_inactive_views.employee_inactive, name="employee_inactive"),
+    path("admin-employee-inactive/", employee_inactive_views.admin_employee_inactive, name="admin_employee_inactive"),
+    path("admin-employee-inactive/<int:record_id>/history/", employee_inactive_views.admin_employee_inactive_history, name="admin_employee_inactive_history"),
     path("daily-attendance/", attendance_movement.daily_attendance, name="daily_attendance"),
     path("admin-daily-attendance/", attendance_movement.admin_daily_attendance, name="admin_daily_attendance"),
     path("staff-movement/", attendance_movement.staff_movement, name="staff_movement"),
