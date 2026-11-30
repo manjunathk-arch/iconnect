@@ -4,6 +4,24 @@
 {% block title %}Grooming Audit{% endblock %}
 
 {% block content %}
+{% if user.role == "kitchen_staff" %}
+<a href="{% url 'staff_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
+
+{% elif user.role == "kitchen_manager" %}
+<a href="{% url 'manager_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
+
+{% elif user.role == "cluster_manager" %}
+<a href="{% url 'cluster_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
+
+{% elif user.role == "owner" %}
+<a href="{% url 'owner_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
+
+{% elif user.role == "admin" %}
+<a href="{% url 'admin_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
+
+{% else %}
+<a href="{% url 'dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back</a>
+{% endif %}
 
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css"
       rel="stylesheet">
