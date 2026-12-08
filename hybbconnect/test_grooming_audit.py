@@ -236,6 +236,9 @@ class GroomingAuditTests(TestCase):
         audit.employee_photo.storage.delete(audit.employee_photo.name)
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(reverse("grooming_audit_photo_file", args=[audit.pk])).status_code, 404)
+        detail = self.client.get(reverse("grooming_audit_photo", args=[audit.pk]))
+        self.assertContains(detail, "default_profile")
+        self.assertNotContains(detail, "Employee photo is unavailable")
 
     def test_direct_media_url_for_photo_is_protected(self):
         self.submit()

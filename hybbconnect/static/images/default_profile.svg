@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+  <title id="title">Default employee profile</title>
+  <rect width="160" height="160" rx="80" fill="#eef2f6"/>
+  <circle cx="80" cy="58" r="29" fill="#aab6c4"/>
+  <path d="M28 145c4-29 24-45 52-45s48 16 52 45" fill="#aab6c4"/>
+</svg>
