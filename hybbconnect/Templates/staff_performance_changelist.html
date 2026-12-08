@@ -1,6 +1,7 @@
 {% extends "admin/change_list.html" %}
 {% load static %}
 {% block object-tools %}
+{% if user.is_authenticated and user.role == "admin" %}<div class="object-tools"><ul><li><a href="{% url 'admin_dashboard' %}">Back to Dashboard</a></li></ul></div>{% endif %}
 <div class="object-tools">
   <ul>
     <li>

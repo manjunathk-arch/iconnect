@@ -1,25 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Admin Roster Management{% endblock %}
 {% block content %}
-{% if user.role == "kitchen_staff" %}
-<a href="{% url 'staff_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% elif user.role == "kitchen_manager" %}
-<a href="{% url 'manager_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% elif user.role == "cluster_manager" %}
-<a href="{% url 'cluster_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% elif user.role == "owner" %}
-<a href="{% url 'owner_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% elif user.role == "admin" %}
-<a href="{% url 'admin_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% else %}
-<a href="{% url 'dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back</a>
-{% endif %}
-
 <main class="admin-roster">
   <section class="roster-hero">
     <div>
@@ -29,7 +10,6 @@
     </div>
     <div class="hero-actions">
       <a class="btn btn-light" href="{% url 'export_admin_roster_csv' %}?week={{ week_start|date:'Y-m-d' }}{% if selected_location_id %}&location={{ selected_location_id }}{% endif %}"><i class="bi bi-download"></i> Download CSV</a>
-      <a class="btn btn-outline-light" href="{% url 'admin_dashboard' %}"><i class="bi bi-arrow-left"></i> Dashboard</a>
     </div>
   </section>
 

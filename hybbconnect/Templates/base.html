@@ -22,13 +22,26 @@
     <!-- Custom Styles -->
     <style>
 
+        :root {
+            --ic-primary: #1d4ed8;
+            --ic-primary-hover: #1e40af;
+            --ic-ink: #172b4d;
+            --ic-muted: #64748b;
+            --ic-surface: #ffffff;
+            --ic-page: #f4f7fb;
+            --ic-border: #dbe3ef;
+            --ic-radius: 10px;
+            --ic-shadow: 0 2px 8px rgba(23, 43, 77, .07);
+        }
+
         /* =========================================
            BODY
         ========================================= */
 
         body {
-            background-color: #f8f9fa;
+            background-color: var(--ic-page);
             font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--ic-ink);
         }
 
 
@@ -65,14 +78,14 @@
         ========================================= */
 
         .navbar {
-            background-color: #123B2A !important;
+            background-color: #173b70 !important;
 
             color: white !important;
 
             padding-top: 15px !important;
             padding-bottom: 15px !important;
 
-            border-bottom: 4px solid #F4C542;
+            border-bottom: 3px solid #7da7f7;
 
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
         }
@@ -132,6 +145,33 @@
 
         .content {
             padding: 30px;
+        }
+
+        .dashboard-return {
+            align-items: center;
+            background: #fff;
+            border: 1px solid rgba(255, 255, 255, .55);
+            border-radius: var(--ic-radius);
+            color: #173b70 !important;
+            display: inline-flex;
+            font-size: .875rem;
+            font-weight: 650 !important;
+            gap: .45rem;
+            padding: .55rem .8rem;
+            text-decoration: none !important;
+            white-space: nowrap;
+        }
+
+        .dashboard-return:hover {
+            background: #eaf1ff;
+            color: var(--ic-primary-hover) !important;
+        }
+
+        @media (max-width: 700px) {
+            .navbar .container-fluid { align-items: flex-start !important; gap: 12px; }
+            .navbar .container-fluid > div { flex-wrap: wrap; justify-content: flex-end; }
+            .navbar h4 { font-size: 1rem; }
+            .content { padding: 16px; }
         }
 
 
@@ -323,6 +363,18 @@
             {% if request.user.is_authenticated %}
 
                 <div class="d-flex align-items-center gap-3">
+
+                    {% if request.resolver_match.url_name != "staff_dashboard" and request.user.role == "kitchen_staff" %}
+                        <a class="dashboard-return" href="{% url 'staff_dashboard' %}"><i class="bi bi-arrow-left"></i> Dashboard</a>
+                    {% elif request.resolver_match.url_name != "manager_dashboard" and request.user.role == "kitchen_manager" %}
+                        <a class="dashboard-return" href="{% url 'manager_dashboard' %}"><i class="bi bi-arrow-left"></i> Dashboard</a>
+                    {% elif request.resolver_match.url_name != "cluster_dashboard" and request.user.role == "cluster_manager" %}
+                        <a class="dashboard-return" href="{% url 'cluster_dashboard' %}"><i class="bi bi-arrow-left"></i> Dashboard</a>
+                    {% elif request.resolver_match.url_name != "owner_dashboard" and request.user.role == "owner" %}
+                        <a class="dashboard-return" href="{% url 'owner_dashboard' %}"><i class="bi bi-arrow-left"></i> Dashboard</a>
+                    {% elif request.resolver_match.url_name != "admin_dashboard" and request.user.role == "admin" %}
+                        <a class="dashboard-return" href="{% url 'admin_dashboard' %}"><i class="bi bi-arrow-left"></i> Dashboard</a>
+                    {% endif %}
 
                     <div class="dropdown">
                         <button class="notification-toggle"

@@ -1,6 +1,7 @@
 {% extends "admin/base_site.html" %}
 
 {% block content %}
+{% if user.is_authenticated and user.role == "admin" %}<p><a class="button" href="{% url 'admin_dashboard' %}">Back to Dashboard</a></p>{% endif %}
 <h1>Bulk Mark Users Inactive</h1>
 
 <form method="post" enctype="multipart/form-data">

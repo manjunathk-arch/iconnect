@@ -881,7 +881,7 @@ def manager_dashboard(request):
     """Manager dashboard shows tickets and staff logs."""
     # Tickets assigned to manager
     tickets = hide_owner_only_tickets(
-        Ticket.objects.filter(reassigned_to=request.user)
+        Ticket.objects.select_related("location").filter(reassigned_to=request.user)
     ).order_by("-created_at")
 
     # Staff logs from manager’s location
@@ -954,7 +954,11 @@ def resolve_ticket(request, ticket_id):
 @login_required
 @user_passes_test(is_owner)
 def owner_dashboard(request):
-    tickets = Ticket.objects.filter(
+    tickets = Ticket.objects.select_related(
+        "employee",
+        "assigned_owner",
+        "location",
+    ).filter(
         assigned_owner=request.user
     ).order_by("-created_at")
 

@@ -1,24 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Weekly Staff Roster{% endblock %}
 {% block content %}
-{% if user.role == "kitchen_staff" %}
-<a href="{% url 'staff_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% elif user.role == "kitchen_manager" %}
-<a href="{% url 'manager_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% elif user.role == "cluster_manager" %}
-<a href="{% url 'cluster_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% elif user.role == "owner" %}
-<a href="{% url 'owner_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% elif user.role == "admin" %}
-<a href="{% url 'admin_dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back to Dashboard</a>
-
-{% else %}
-<a href="{% url 'dashboard' %}" class="btn btn-teal back-btn-fixed shadow-sm">← Back</a>
-{% endif %}
 <main class="roster-page">
   <div class="roster-header">
     <div>
@@ -26,7 +8,6 @@
       <h1>{% if selected_location %}{{ selected_location.name }}{% else %}No outlet assigned{% endif %}</h1>
       <p>{{ week_start|date:"d M Y" }} - {{ week_end|date:"d M Y" }}</p>
     </div>
-    <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
   </div>
 
   {% if not selected_location %}
